@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>fbm brand — Animated Logos</title>
+  <link rel="icon" type="image/svg+xml" href="../fbm-logo-mark-transparent.svg" />
+  <style>
+    /* Copyright (c) 2026 Ioannis Brant-Ioannidis */
+    /* SPDX-License-Identifier: MIT */
+    :root { --bg: #fafafa; --surface: #fff; --fg: #0a0a0a; --fg-2: #525252; --line: #e5e5e5; --hover: #f2f2f2; color-scheme: light; }
+    :root[data-theme='dark'] { --bg: #0a0a0a; --surface: #111; --fg: #f5f5f5; --fg-2: #a3a3a3; --line: #242424; --hover: #1a1a1a; color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: var(--bg); color: var(--fg); padding: 24px 16px; }
+    .shell { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    h1 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    button { font: inherit; font-size: 13px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+    button:hover { background: var(--hover); }
+    section { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    h2 { margin: 0; font-size: 14px; font-weight: 600; }
+    .caption { margin: 0; font-size: 13px; color: var(--fg-2); line-height: 1.5; }
+    .row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+    .tile { aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; cursor: pointer; background: var(--bg); }
+    .tile.checker { background: repeating-conic-gradient(var(--hover) 0 25%, var(--bg) 0 50%) 50% / 20px 20px; }
+    .tile img { width: 100%; height: 100%; display: block; }
+    figcaption { font-size: 12px; color: var(--fg-2); font-family: ui-monospace, monospace; word-break: break-all; }
+    figcaption a { color: inherit; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="bar">
+      <h1>fbm — Animated Logos</h1>
+      <div class="actions">
+        <button id="checkerBtn">Checkerboard</button>
+        <button id="themeBtn">Dark</button>
+        <button id="replayBtn">Replay all</button>
+      </div>
+    </div>
+    <div id="list"></div>
+    <p class="caption">Click any tile to replay it. Each SVG plays once and ends on the static logo.</p>
+  </main>
+  <script src="./manifest.js"></script>
+  <script>
+    const { variants, animations, captions } = window.FBM_ANIMATED;
+    const list = document.getElementById('list');
+    list.style.cssText = 'display:flex;flex-direction:column;gap:16px';
+    const tiles = [];
+
+    function replay(img) {
+      img.src = `${img.dataset.file}?t=${performance.now()}`;
+    }
+
+    for (const anim of animations) {
+      const [title, desc] = captions[anim].split(': ');
+      const section = document.createElement('section');
+      section.innerHTML = `<h2>${title}</h2><p class="caption">${desc[0].toUpperCase() + desc.slice(1)}</p><div class="row"></div>`;
+      const row = section.querySelector('.row');
+      for (const variant of variants) {
+        const file = `${variant}-${anim}.svg`;
+        const fig = document.createElement('figure');
+        fig.innerHTML = `<div class="tile" title="Click to replay"><img alt="${variant} ${anim}" data-file="${file}" src="${file}"></div><figcaption><a href="${file}">${file}</a></figcaption>`;
+        const img = fig.querySelector('img');
+        fig.querySelector('.tile').addEventListener('click', () => replay(img));
+        tiles.push(fig.querySelector('.tile'));
+        row.appendChild(fig);
+      }
+      list.appendChild(section);
+    }
+
+    document.getElementById('replayBtn').addEventListener('click', () => document.querySelectorAll('img[data-file]').forEach(replay));
+    let dark = false;
+    document.getElementById('themeBtn').addEventListener('click', (e) => {
+      dark = !dark;
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      e.target.textContent = dark ? 'Light' : 'Dark';
+    });
+    let checker = false;
+    document.getElementById('checkerBtn').addEventListener('click', (e) => {
+      checker = !checker;
+      tiles.forEach((t) => t.classList.toggle('checker', checker));
+      e.target.textContent = checker ? 'Plain' : 'Checkerboard';
+    });
+  </script>
+</body>
+</html>
